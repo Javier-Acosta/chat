@@ -33,6 +33,17 @@ The system SHALL require an authenticated session for all chat and invitation-ma
 - **WHEN** an authenticated user signs out
 - **THEN** the system invalidates the local session and requires authentication before private data is shown again
 
+### Requirement: Administrator account deactivation
+The system SHALL allow an authenticated administrator to deactivate an existing non-administrator account. A deactivated account SHALL be denied new and existing authenticated access to private application data.
+
+#### Scenario: Administrator deactivates an account
+- **WHEN** an administrator deactivates an active non-administrator account
+- **THEN** the system revokes that account's active sessions and prevents it from starting a new authenticated session
+
+#### Scenario: Deactivated user attempts a private operation
+- **WHEN** a deactivated account uses an existing session to request a private operation
+- **THEN** the system denies the request and requires account reactivation before access can resume
+
 ### Requirement: Account identity is independent of network location
 The system SHALL identify an authenticated person by their account, not by IP address, browser storage, or a registered computer.
 

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Mesa de Entrada Chat",
-  description: "Chat local para computadoras internas",
+  title: "Chat privado",
+  description: "Chat privado online por invitación",
 };
 
 export default function RootLayout({

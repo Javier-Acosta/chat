@@ -53,6 +53,10 @@ PocketBase se desplegará con almacenamiento persistente, HTTPS y una URL públi
 
 El respaldo local actual se elimina del flujo online: podría dividir los datos por instancia y ocultar una falla de infraestructura. La aplicación deberá mostrar un estado recuperable de conexión y conservar el texto en el compositor del navegador hasta que el envío se confirme.
 
+### Account deactivation and future conversation types
+
+An administrator can deactivate a non-administrator account. Deactivation revokes active sessions and every private operation checks that the account remains active. The launch supports direct conversations only. The conversation schema reserves a type field, allowing groups or channels to be added later without migrating existing messages.
+
 ## Risks / Trade-offs
 
 - [Token de invitación filtrado] → Usar tokens de alta entropía almacenados como hash, vencimiento, un solo uso y revocación.
@@ -60,6 +64,7 @@ El respaldo local actual se elimina del flujo online: podría dividir los datos 
 - [Desconexión de Realtime] → Recuperar mensajes desde el último cursor al reconectar y deduplicar por identificador.
 - [Pérdida de datos durante despliegue] → Usar volumen persistente, copias de seguridad verificadas y una migración explícita del esquema.
 - [Cuenta administradora inicial no disponible] → Definir un procedimiento de bootstrap sólo por variable/CLI de despliegue, fuera de la interfaz pública.
+- [Desactivación con sesión existente] → Revocar sesiones al desactivar y verificar el estado activo en cada operación privada.
 
 ## Migration Plan
 
@@ -73,5 +78,5 @@ El respaldo local actual se elimina del flujo online: podría dividir los datos 
 ## Open Questions
 
 - ¿La invitación se enviará por correo desde el sistema o el administrador copiará el enlace durante el primer lanzamiento?
-- ¿El administrador debe poder desactivar cuentas existentes además de revocar invitaciones?
+- Resuelto: el administrador puede desactivar cuentas existentes; la desactivación revoca las sesiones activas.
 - ¿Los usuarios podrán iniciar conversación con cualquier cuenta activa o se requerirá una lista de contactos aprobados?

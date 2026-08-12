@@ -1,5 +1,5 @@
-import { ChatWorkspace } from "./ui/chat-workspace";
+import { OnlineChat } from "./ui/online-chat";
 
 export default function Home() {
-  return <ChatWorkspace />;
+  return <OnlineChat />;
 }

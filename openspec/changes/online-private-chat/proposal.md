@@ -30,3 +30,7 @@ El primer lanzamiento debe permitir conversaciones directas, privadas y persiste
 - Esquema y reglas de acceso de PocketBase, que pasará a alojar identidades, invitaciones, conversaciones y mensajes.
 - Configuración de despliegue y variables de entorno para ejecutar tanto la aplicación como PocketBase de forma pública y segura.
 - Se eliminará la compatibilidad funcional con el directorio de equipos basado en IP y sus clientes locales.
+
+## Scope Note
+
+The first release remains focused on private direct messages. Group conversations and channels are optional follow-on capabilities; the data model will reserve a conversation type so they can be added without replacing persisted messages.
