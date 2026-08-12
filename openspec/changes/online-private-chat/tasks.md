@@ -1,0 +1,39 @@
+## 1. Preparación del servicio remoto
+
+- [ ] 1.1 Definir las variables de entorno separadas para la aplicación pública, PocketBase público y credenciales de administración exclusivas del servidor.
+- [ ] 1.2 Preparar el despliegue HTTPS de Next.js y PocketBase con almacenamiento persistente y copias de seguridad.
+- [ ] 1.3 Eliminar del modo online el fallback a `.data/store.json` y mostrar fallos de conexión recuperables.
+
+## 2. Identidad e invitaciones
+
+- [ ] 2.1 Crear las colecciones de cuentas, invitaciones y roles administrativos en PocketBase con sus índices y reglas de acceso.
+- [ ] 2.2 Implementar el bootstrap seguro de la primera cuenta administradora fuera de la interfaz pública.
+- [ ] 2.3 Implementar rutas protegidas para crear, listar y revocar invitaciones de un solo uso con vencimiento.
+- [ ] 2.4 Implementar el flujo de redención de invitación, creación de contraseña, inicio de sesión y cierre de sesión.
+- [ ] 2.5 Crear las pantallas de acceso, activación por invitación y administración de invitaciones.
+- [ ] 2.6 Probar que una invitación vencida, revocada, usada o con correo distinto no crea una cuenta.
+
+## 3. Dominio y autorización de mensajes directos
+
+- [ ] 3.1 Crear las colecciones `conversations`, `conversation_members`, `messages` y estado de lectura con índices y reglas de pertenencia.
+- [ ] 3.2 Implementar la clave canónica única para garantizar una sola conversación por pareja de usuarios.
+- [ ] 3.3 Reemplazar los modelos y rutas centrados en equipos/IP por rutas autenticadas de usuarios, conversaciones y mensajes.
+- [ ] 3.4 Implementar la consulta paginada del historial, el envío validado y la actualización de última lectura.
+- [ ] 3.5 Verificar en el servidor y en PocketBase que un no participante no puede leer, enviar, suscribirse ni marcar mensajes de otra conversación.
+- [ ] 3.6 Retirar las rutas y componentes del directorio de computadoras, notificador de Windows, presencia por IP y `computerId` del flujo de usuario.
+
+## 4. Interfaz y sincronización online
+
+- [ ] 4.1 Reemplazar la interfaz de Mesa de Entrada por una lista de conversaciones directas y una vista de chat del usuario autenticado.
+- [ ] 4.2 Implementar el selector de usuario activo para iniciar o abrir conversaciones directas sin duplicados.
+- [ ] 4.3 Suscribir la conversación abierta a eventos remotos autorizados y actualizar la vista al recibir mensajes.
+- [ ] 4.4 Implementar la recuperación desde el último cursor, deduplicación y estado visual de reconexión tras una interrupción de Realtime.
+- [ ] 4.5 Mostrar confirmación de envío y recibos de lectura por participante, sin exponer datos de no miembros.
+- [ ] 4.6 Conservar el texto sin enviar en el compositor cuando falle temporalmente el envío.
+
+## 5. Verificación y puesta en producción
+
+- [ ] 5.1 Añadir pruebas de autorización cruzada, activación por invitación, conversación única, persistencia y reconciliación de reconexión.
+- [ ] 5.2 Ejecutar lint, pruebas y build de producción; corregir los fallos encontrados.
+- [ ] 5.3 Probar de extremo a extremo con dos usuarios invitados desde redes o navegadores distintos.
+- [ ] 5.4 Documentar el despliegue, el bootstrap administrativo, las copias de seguridad y el procedimiento de reversión.
