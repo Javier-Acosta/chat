@@ -31,9 +31,9 @@ const timestamps = () => [autoDate("created", true, false), autoDate("updated", 
 const collections = [
   {
     name: "users", type: "auth", system: false,
-    listRule: "id = @request.auth.id", viewRule: "id = @request.auth.id", createRule: "", updateRule: "id = @request.auth.id", deleteRule: "",
+    listRule: "id = @request.auth.id", viewRule: "id = @request.auth.id", createRule: null, updateRule: null, deleteRule: null,
     passwordAuth: { enabled: true, identityFields: ["email"] },
-    fields: [text("name", true, 120), bool("active", true), bool("admin", true)],
+    fields: [text("name", true, 120), bool("active"), bool("admin")],
     indexes: ["CREATE INDEX idx_users_active ON users (active)"],
   },
   base("invitations", [text("email", true, 254), text("tokenHash", true, 64), date("expiresAt", true), select("status", ["pending", "revoked", "used"], true), date("usedAt"), ...timestamps()], ["CREATE UNIQUE INDEX idx_invitations_token ON invitations (tokenHash)", "CREATE INDEX idx_invitations_email ON invitations (email)"]),

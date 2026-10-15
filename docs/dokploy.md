@@ -21,6 +21,8 @@ La colección privada `push_subscriptions` se prepara con `node scripts/setup-we
 
 No ejecutar el instalador general de esquemas sobre una instancia existente como paso automático de despliegue: revisar y respaldar primero. El volumen persistente de PocketBase debe conservar `pb_data`; mantener copias de seguridad.
 
+Compatibilidad con la instancia heredada: `node scripts/migrate-online-compat.mjs` permite valores falsos en `active` y `admin`, cierra la creación/edición/borrado directos de cuentas desde PocketBase y vuelve opcionales los metadatos LAN heredados de mensajes. Las cuentas se gestionan a través de las rutas autorizadas del chat. No elimina campos ni registros.
+
 ## Uso y comprobación
 
 Ingresar en https://chat.catamarca.io, pulsar **Activar notificaciones** y aceptar el permiso del navegador. No se instala un programa de Windows ni se almacena la contraseña en el equipo.
