@@ -5,15 +5,16 @@ const globalPb = globalThis as typeof globalThis & {
 };
 
 export function isPocketBaseConfigured() {
-  return Boolean(process.env.NEXT_PUBLIC_POCKETBASE_URL);
+  return Boolean(process.env.POCKETBASE_URL ?? process.env.NEXT_PUBLIC_POCKETBASE_URL);
 }
 
 export function getPocketBase() {
-  if (!process.env.NEXT_PUBLIC_POCKETBASE_URL) {
+  const url = process.env.POCKETBASE_URL ?? process.env.NEXT_PUBLIC_POCKETBASE_URL;
+  if (!url) {
     throw new Error("NEXT_PUBLIC_POCKETBASE_URL no esta configurada.");
   }
 
-  globalPb.__appChatPocketBase ??= new PocketBase(process.env.NEXT_PUBLIC_POCKETBASE_URL);
+  globalPb.__appChatPocketBase ??= new PocketBase(url);
   globalPb.__appChatPocketBase.autoCancellation(false);
   return globalPb.__appChatPocketBase;
 }

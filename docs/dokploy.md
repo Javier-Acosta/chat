@@ -1,0 +1,34 @@
+# Publicar App Chat en Dokploy
+
+Dominios verificados: https://chat.catamarca.io y https://appchat-pocketbase-b2ffd0-187-77-225-53.sslip.io (PocketBase). La dirección HTTP de PocketBase redirige a HTTPS.
+
+## Aplicación
+
+1. En Dokploy, usar la aplicación del chat conectada al repositorio `Javier-Acosta/chat` y la rama que contenga estos cambios.
+2. Seleccionar compilación **Dockerfile**, ruta `Dockerfile`, contexto `.`. El contenedor escucha en **3000**.
+3. En Domains, configurar `chat.catamarca.io`, puerto de contenedor `3000`, HTTPS y certificado Let's Encrypt.
+4. Copiar las variables de `.env.dokploy.example` al entorno de la aplicación, reemplazando las credenciales con las existentes de `.env.local`. Los valores son variables de ejecución, no argumentos de compilación.
+5. Copiar las tres variables de `.env.push.local` al mismo entorno. Este archivo se genera una sola vez con `node scripts/generate-push-keys.mjs` y está ignorado por Git. Mantener las mismas claves en futuros despliegues.
+6. Desplegar y revisar los logs. El Dockerfile excluye `.env*`, datos locales y credenciales de la imagen.
+
+Para cargar todas las variables en un solo paso, ejecutar `node scripts/prepare-dokploy-env.mjs` y copiar el contenido del archivo generado `.env.dokploy.local` a **Environment** en Dokploy. Ese archivo contiene secretos: está excluido de Git y de Docker. Se generó durante esta implementación.
+
+`POCKETBASE_URL` permite una conexión exclusivamente del servidor: no es necesario que el navegador contacte PocketBase. No se necesita otro despliegue de base de datos si se conserva la instancia proporcionada.
+
+## Colección de notificaciones
+
+La colección privada `push_subscriptions` se prepara con `node scripts/setup-web-push.mjs`, usando las credenciales de `.env.local` y `POCKETBASE_URL` de la instancia destino. El script sólo crea esta colección si falta. Se creó en la instancia indicada durante esta implementación.
+
+No ejecutar el instalador general de esquemas sobre una instancia existente como paso automático de despliegue: revisar y respaldar primero. El volumen persistente de PocketBase debe conservar `pb_data`; mantener copias de seguridad.
+
+## Uso y comprobación
+
+Ingresar en https://chat.catamarca.io, pulsar **Activar notificaciones** y aceptar el permiso del navegador. No se instala un programa de Windows ni se almacena la contraseña en el equipo.
+
+Probar con dos cuentas desde navegadores o perfiles diferentes: enviar desde Mesa a un empleado, cerrar la pestaña del empleado y comprobar el aviso. Hacer clic debe abrir el chat. Probar también la respuesta a Mesa, desactivación de avisos y cierre de sesión. Cerrar sesión elimina la suscripción de ese navegador antes de cerrar la cuenta.
+
+El aviso no contiene el texto privado del mensaje. Las suscripciones caducadas (404/410) se eliminan automáticamente. Un error push no invalida un mensaje ya guardado. El envío se ejecuta después de la respuesta HTTP; no hay cola durable de reintentos ante caída del servidor.
+
+Las alertas funcionan con la pestaña cerrada cuando el navegador y el sistema permiten recibir push. No se garantiza entrega con el navegador completamente detenido o el equipo apagado. En iPhone/iPad se requiere añadir la web a la pantalla de inicio antes de habilitarlas. Verificar que Windows y el navegador permitan notificaciones.
+
+No se incorporó caché sin conexión de conversaciones ni credenciales.

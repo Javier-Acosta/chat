@@ -1,5 +1,7 @@
 # Despliegue del chat online
 
+Para el despliegue actual en `chat.catamarca.io` con notificaciones web, seguir [la guía de Dokploy](./dokploy.md). El notificador Windows es una alternativa heredada y ya no es necesario para ese flujo.
+
 ## Componentes
 
 El servicio requiere dos despliegues con HTTPS:

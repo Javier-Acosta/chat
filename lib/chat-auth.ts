@@ -17,7 +17,7 @@ function user(record: PbUser): ChatUser {
 }
 
 export function createUserClient() {
-  const client = new PocketBase(process.env.NEXT_PUBLIC_POCKETBASE_URL);
+  const client = new PocketBase(process.env.POCKETBASE_URL ?? process.env.NEXT_PUBLIC_POCKETBASE_URL);
   client.autoCancellation(false);
   return client;
 }
@@ -44,6 +44,10 @@ export function clearSessionCookie() {
 
 export async function getCurrentUser(): Promise<ChatUser | null> {
   const token = (await cookies()).get(CHAT_AUTH_COOKIE)?.value;
+  return getCurrentUserFromToken(token);
+}
+
+export async function getCurrentUserFromToken(token: string | undefined): Promise<ChatUser | null> {
   if (!token) return null;
   const client = createUserClient();
   client.authStore.save(token, null);
@@ -57,6 +61,14 @@ export async function getCurrentUser(): Promise<ChatUser | null> {
   } finally {
     client.authStore.clear();
   }
+}
+
+export async function requireUserFromRequest(request: Request) {
+  const authorization = request.headers.get("authorization");
+  const token = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+  const current = token ? await getCurrentUserFromToken(token) : await getCurrentUser();
+  if (!current) throw new Error("Se requiere una sesión activa.");
+  return current;
 }
 
 export async function requireUser() {

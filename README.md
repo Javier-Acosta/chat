@@ -1,3 +1,9 @@
+# App Chat — Mesa de Entrada
+
+Despliegue en Dokploy y activación de notificaciones web: [guía de operación](docs/dokploy.md).
+
+Chat interno del Ministerio de Cultura, Turismo y Deporte. Las cuentas de Mesa de Entrada (administradoras) inician conversaciones con empleados; los empleados reciben y responden únicamente a Mesa de Entrada.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

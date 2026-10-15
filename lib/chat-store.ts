@@ -16,10 +16,11 @@ function invitation(record: RecordData): ChatInvitation {
   return { id: record.id, email: String(record.email ?? ""), expiresAt, status, created: record.created };
 }
 
-export async function listChatUsers(currentUserId: string) {
+export async function listChatUsers(currentUserId: string, isMesaDeEntrada: boolean) {
+  if (!isMesaDeEntrada) return [];
   const pb = await getAdminPocketBase();
   const records = await pb.collection("users").getFullList<RecordData>({
-    filter: pb.filter("active = true && id != {:id}", { id: currentUserId }),
+    filter: pb.filter("active = true && admin = false && id != {:id}", { id: currentUserId }),
     sort: "name,email",
   });
   return records.map(pbUser);
@@ -94,8 +95,13 @@ async function memberRecords(conversationId: string) {
 export async function openDirectConversation(userId: string, otherUserId: string) {
   if (userId === otherUserId) throw new Error("No puedes iniciar un chat contigo mismo.");
   const pb = await getAdminPocketBase();
-  const other = await pb.collection("users").getOne<RecordData>(otherUserId);
+  const [sender, other] = await Promise.all([
+    pb.collection("users").getOne<RecordData>(userId),
+    pb.collection("users").getOne<RecordData>(otherUserId),
+  ]);
+  if (sender.admin !== true) throw new Error("Sólo Mesa de Entrada puede iniciar conversaciones.");
   if (other.active === false) throw new Error("La cuenta seleccionada está desactivada.");
+  if (other.admin === true) throw new Error("Selecciona una cuenta de empleado.");
   const key = pairKey(userId, otherUserId);
   try {
     return await pb.collection("conversations").getFirstListItem<RecordData>(pb.filter("pairKey = {:key}", { key }));
@@ -150,4 +156,30 @@ export async function markConversationRead(conversationId: string, userId: strin
   const membership = await assertMembership(conversationId, userId);
   const pb = await getAdminPocketBase();
   await pb.collection("conversation_members").update(membership.id, { lastReadAt: pbDate(stamp()) });
+}
+
+export async function listMessageNotifications(userId: string, since: string) {
+  const sinceDate = new Date(since);
+  if (Number.isNaN(sinceDate.getTime())) throw new Error("La fecha de consulta no es válida.");
+  const pb = await getAdminPocketBase();
+  const memberships = await pb.collection("conversation_members").getFullList<RecordData>({
+    filter: pb.filter("userId = {:id}", { id: userId }),
+  });
+  const messageLists = await Promise.all(memberships.map((membership) => pb.collection("messages").getFullList<RecordData>({
+    filter: pb.filter("conversationId = {:conversationId} && senderId != {:userId} && created > {:since}", {
+      conversationId: String(membership.conversationId), userId, since: pbDate(sinceDate.toISOString()),
+    }),
+    sort: "created",
+  })));
+  const messages = messageLists.flat();
+  const senderIds = [...new Set(messages.map((message) => String(message.senderId)))];
+  const senders = await Promise.all(senderIds.map((id) => pb.collection("users").getOne<RecordData>(id)));
+  const senderNames = new Map(senders.map((sender) => [sender.id, pbUser(sender).name]));
+  return messages.map((message) => ({
+    id: message.id,
+    conversationId: String(message.conversationId),
+    senderName: senderNames.get(String(message.senderId)) ?? "Mesa de Entrada",
+    text: String(message.text),
+    created: message.created,
+  }));
 }
