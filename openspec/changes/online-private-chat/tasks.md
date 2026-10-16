@@ -39,3 +39,8 @@
 - [x] 5.2 Ejecutar lint, pruebas y build de producción; corregir los fallos encontrados.
 - [ ] 5.3 Probar de extremo a extremo con dos usuarios invitados desde redes o navegadores distintos.
 - [x] 5.4 Documentar el despliegue, el bootstrap administrativo, las copias de seguridad y el procedimiento de reversión.
+
+## 6. Corrección de avisos consecutivos
+
+- [x] 6.1 Solicitar una nueva alerta al reemplazar la notificación de una conversación, activar el worker actualizado sin esperar el cierre de todas las pestañas y cubrir tres mensajes consecutivos con pruebas.
+- [x] 6.2 Publicar la corrección en Dokploy y comprobar el worker servido en producción.
