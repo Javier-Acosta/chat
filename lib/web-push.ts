@@ -46,7 +46,7 @@ export async function removePushSubscription(userId: string, input: unknown) {
   await Promise.all(records.map((record) => pb.collection("push_subscriptions").delete(record.id)));
 }
 
-export async function notifyConversationMembers(conversationId: string, senderId: string) {
+export async function notifyConversationMembers(conversationId: string, senderId: string, appName = "Mesa de Entrada") {
   if (!pushConfiguration().enabled) return;
   const pb = await getAdminPocketBase();
   const members = await pb.collection("conversation_members").getFullList({
@@ -60,7 +60,7 @@ export async function notifyConversationMembers(conversationId: string, senderId
       try {
         const subscription = subscriptionSchema.parse(record.subscription);
         // Generic content protects private messages on a locked screen.
-        await webpush.sendNotification(subscription, JSON.stringify({ title: "Mesa de Entrada", body: "Tenés un mensaje nuevo. Abrí el chat para leerlo.", conversationId }), {
+        await webpush.sendNotification(subscription, JSON.stringify({ title: appName, body: "Tenés un mensaje nuevo. Abrí el chat para leerlo.", conversationId }), {
           vapidDetails: { subject: process.env.VAPID_SUBJECT!, publicKey: process.env.VAPID_PUBLIC_KEY!, privateKey: process.env.VAPID_PRIVATE_KEY! },
           TTL: 3600, timeout: 5000,
         });

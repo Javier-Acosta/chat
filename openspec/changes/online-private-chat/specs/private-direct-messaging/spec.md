@@ -33,6 +33,17 @@ The system SHALL persist each accepted message with its conversation, sender, bo
 - **WHEN** the other participant opens the conversation after the sender has gone offline
 - **THEN** the system displays the persisted message
 
+### Requirement: Administrator conversation-history clearing
+The system SHALL allow Mesa de Entrada to clear the complete persisted history of a direct conversation. The system SHALL require explicit confirmation in the interface, deny this operation to non-administrators, and reset the conversation's read positions.
+
+#### Scenario: Administrator clears a conversation
+- **WHEN** Mesa de Entrada confirms Vaciar chat in an open conversation
+- **THEN** the system deletes that conversation's messages for both participants, resets its visible history and read positions, and keeps the direct conversation available for future messages
+
+#### Scenario: Employee cannot clear a conversation
+- **WHEN** an employee attempts to call the conversation-history clearing operation
+- **THEN** the system denies the request and preserves the message history
+
 ### Requirement: Remote conversation synchronization
 The system SHALL synchronize new messages to a connected conversation participant over the Internet and SHALL reconcile the history after a temporary connection loss.
 
@@ -54,3 +65,18 @@ The system SHALL record a participant's last-read position for each direct conve
 #### Scenario: Sender sees a read receipt
 - **WHEN** a recipient's read position includes a message sent by the other participant
 - **THEN** the sender can see that the message has been read
+
+#### Scenario: Background chat does not mark unseen messages as read
+- **WHEN** a message arrives while the recipient's chat is hidden, unfocused, or scrolled away from that message
+- **THEN** the system does not advance the read cursor beyond a received message actually displayed in the focused conversation
+
+### Requirement: Employee arrival quick reply
+The system SHALL offer employees a Ya voy quick reply in conversations with Mesa de Entrada, persisted and delivered as a normal private message without discarding a composed draft.
+
+#### Scenario: Employee confirms they are coming
+- **WHEN** an employee presses Ya voy after receiving a message from Mesa de Entrada
+- **THEN** the chat saves and sends Ya voy. to Mesa de Entrada and prevents concurrent duplicate submissions while the send is pending
+
+#### Scenario: Quick reply fails temporarily
+- **WHEN** the quick reply cannot be saved
+- **THEN** the chat shows a retryable error and preserves any composed draft

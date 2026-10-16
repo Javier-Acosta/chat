@@ -30,7 +30,7 @@
 - [x] 4.2 Implementar el selector de usuario activo para iniciar o abrir conversaciones directas sin duplicados.
 - [x] 4.3 Suscribir la conversación abierta a eventos remotos autorizados y actualizar la vista al recibir mensajes.
 - [x] 4.4 Implementar la recuperación desde el último cursor, deduplicación y estado visual de reconexión tras una interrupción de Realtime.
-- [ ] 4.5 Mostrar confirmación de envío y recibos de lectura por participante, sin exponer datos de no miembros.
+- [x] 4.5 Mostrar confirmación de envío y recibos de lectura por participante, sin exponer datos de no miembros.
 - [x] 4.6 Conservar el texto sin enviar en el compositor cuando falle temporalmente el envío.
 
 ## 5. Verificación y puesta en producción
@@ -44,3 +44,13 @@
 
 - [x] 6.1 Solicitar una nueva alerta al reemplazar la notificación de una conversación, activar el worker actualizado sin esperar el cierre de todas las pestañas y cubrir tres mensajes consecutivos con pruebas.
 - [x] 6.2 Publicar la corrección en Dokploy y comprobar el worker servido en producción.
+
+## 7. Lectura y respuesta de recepción
+
+- [x] 7.1 Mostrar Enviado/Leído usando la lectura del otro participante y registrar sólo el último aviso visible con el chat en primer plano.
+- [x] 7.2 Añadir el botón de empleado Ya voy como mensaje persistente, sin borrar borradores ni duplicar envíos simultáneos.
+- [ ] 7.3 Probar autorización, límites de lectura, actualización de recibos, respuesta rápida e interfaz; publicar en Dokploy.
+
+## 8. Vaciado de historial de conversación
+
+- [x] 8.1 Añadir un botón de Mesa de Entrada para vaciar el chat con confirmación explícita, autorización de servidor, limpieza de mensajes y restablecimiento de recibos.

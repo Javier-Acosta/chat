@@ -34,3 +34,13 @@ El aviso no contiene el texto privado del mensaje. Las suscripciones caducadas (
 Las alertas funcionan con la pestaña cerrada cuando el navegador y el sistema permiten recibir push. No se garantiza entrega con el navegador completamente detenido o el equipo apagado. En iPhone/iPad se requiere añadir la web a la pantalla de inicio antes de habilitarlas. Verificar que Windows y el navegador permitan notificaciones.
 
 No se incorporó caché sin conexión de conversaciones ni credenciales.
+
+## Lectura, respuesta rápida y configuración
+
+Los mensajes propios muestran Enviado hasta que el otro participante visualiza el aviso en la conversación activa. Leído no se registra al recibir una notificación, abrir otra conversación o dejar el navegador minimizado. El botón Ya voy de empleados envía una respuesta persistente por el mismo canal y conserva cualquier borrador.
+
+Para una instancia existente, `node scripts/setup-app-settings.mjs` crea únicamente la colección privada de configuración y su registro inicial si faltan; preserva los valores existentes. No ejecutar el instalador general para esta actualización. Mesa de Entrada puede cambiar el nombre mostrado desde Guardar nombre.
+
+Vaciar chat elimina el historial para ambos participantes, sólo está disponible para Mesa de Entrada y requiere confirmación. No usarlo como paso de verificación en producción.
+
+Verificación aislada: ejecutar `npm test`, compilar con `npx next build --webpack` y ejecutar `node scripts/test-chat-e2e.mjs`. Esta última prueba levanta Next.js y una base simulada exclusivamente en localhost (puertos 3100 y 8099); no consulta ni modifica datos de producción. Agregar `--preview` para inspección visual y detener con Ctrl+C.

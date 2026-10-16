@@ -1,14 +1,41 @@
 import { createHash, randomBytes } from "node:crypto";
-import type { ChatConversation, ChatInvitation, ChatMessage } from "./chat-types";
+import type { ChatAppSettings, ChatConversation, ChatInvitation, ChatMessage } from "./chat-types";
 import { getAdminPocketBase } from "./pocketbase-server";
 import { email, password, requiredString } from "./chat-validation";
 import { pbUser } from "./chat-auth";
+import { wasRead } from "./chat-receipts";
 
 type RecordData = Record<string, unknown> & { id: string; created: string; updated: string };
 
 const stamp = () => new Date().toISOString();
 const pbDate = (value: string) => value.replace("T", " ").replace("Z", "");
 const tokenHash = (token: string) => createHash("sha256").update(token).digest("hex");
+
+const defaultSettings: ChatAppSettings = { displayName: "Mesa de Entrada" };
+
+function appSettings(record: RecordData): ChatAppSettings {
+  return { displayName: String(record.displayName ?? defaultSettings.displayName) };
+}
+
+export async function getChatSettings(): Promise<ChatAppSettings> {
+  const pb = await getAdminPocketBase();
+  try {
+    return appSettings(await pb.collection("app_settings").getFirstListItem<RecordData>("settingKey = 'primary'"));
+  } catch {
+    return defaultSettings;
+  }
+}
+
+export async function updateChatSettings(input: { displayName?: unknown }): Promise<ChatAppSettings> {
+  const pb = await getAdminPocketBase();
+  const displayName = requiredString(input.displayName, "El nombre de la aplicación", 80);
+  try {
+    const current = await pb.collection("app_settings").getFirstListItem<RecordData>("settingKey = 'primary'");
+    return appSettings(await pb.collection("app_settings").update<RecordData>(current.id, { displayName }));
+  } catch {
+    return appSettings(await pb.collection("app_settings").create<RecordData>({ settingKey: "primary", displayName }));
+  }
+}
 
 function invitation(record: RecordData): ChatInvitation {
   const expiresAt = String(record.expiresAt ?? record.created);
@@ -138,9 +165,13 @@ export async function listConversations(userId: string): Promise<ChatConversatio
 export async function listMessages(conversationId: string, userId: string) {
   const membership = await assertMembership(conversationId, userId);
   const pb = await getAdminPocketBase();
+  const members = await memberRecords(conversationId);
+  const recipient = members.find((member) => member.userId !== userId);
   const records = await pb.collection("messages").getFullList<RecordData>({ filter: pb.filter("conversationId = {:id}", { id: conversationId }), sort: "created" });
-  const readAt = String(membership.lastReadAt ?? "");
-  return records.map((record): ChatMessage => ({ id: record.id, conversationId, senderId: String(record.senderId), text: String(record.text), created: record.created, read: String(record.senderId) === userId || (!!readAt && record.created <= readAt) }));
+  return records.map((record): ChatMessage => ({
+    id: record.id, conversationId, senderId: String(record.senderId), text: String(record.text), created: record.created,
+    read: wasRead(record.created, String((record.senderId === userId ? recipient : membership)?.lastReadAt ?? "")),
+  }));
 }
 
 export async function sendChatMessage(conversationId: string, userId: string, input: { text?: unknown }) {
@@ -149,13 +180,38 @@ export async function sendChatMessage(conversationId: string, userId: string, in
   const text = requiredString(input.text, "El mensaje", 4000);
   const record = await pb.collection("messages").create<RecordData>({ conversationId, senderId: userId, text });
   await pb.collection("conversations").update(conversationId, { lastMessageAt: pbDate(record.created) });
-  return { id: record.id, conversationId, senderId: userId, text, created: record.created, read: true } satisfies ChatMessage;
+  return { id: record.id, conversationId, senderId: userId, text, created: record.created, read: false } satisfies ChatMessage;
 }
 
-export async function markConversationRead(conversationId: string, userId: string) {
+export async function clearConversationMessages(conversationId: string, userId: string) {
+  await assertMembership(conversationId, userId);
+  const pb = await getAdminPocketBase();
+  const [messages, members] = await Promise.all([
+    pb.collection("messages").getFullList<RecordData>({ filter: pb.filter("conversationId = {:id}", { id: conversationId }) }),
+    memberRecords(conversationId),
+  ]);
+
+  await Promise.all(messages.map((message) => pb.collection("messages").delete(message.id)));
+  await Promise.all([
+    pb.collection("conversations").update(conversationId, { lastMessageAt: "" }),
+    ...members.map((member) => pb.collection("conversation_members").update(member.id, { lastReadAt: "" })),
+  ]);
+  return { deleted: messages.length };
+}
+
+export async function markConversationRead(conversationId: string, userId: string, messageId: unknown) {
   const membership = await assertMembership(conversationId, userId);
   const pb = await getAdminPocketBase();
-  await pb.collection("conversation_members").update(membership.id, { lastReadAt: pbDate(stamp()) });
+  const id = requiredString(messageId, "El mensaje leído", 15);
+  const message = await pb.collection("messages").getOne<RecordData>(id);
+  if (message.conversationId !== conversationId || message.senderId === userId) {
+    throw new Error("El mensaje leído no corresponde a un aviso recibido en esta conversación.");
+  }
+  // Bound the cursor to a displayed, persisted message, not the current time:
+  // newer messages arriving while the request is in flight stay unread.
+  if (!wasRead(message.created, String(membership.lastReadAt ?? ""))) {
+    await pb.collection("conversation_members").update(membership.id, { lastReadAt: pbDate(message.created) });
+  }
 }
 
 export async function listMessageNotifications(userId: string, since: string) {
@@ -175,10 +231,11 @@ export async function listMessageNotifications(userId: string, since: string) {
   const senderIds = [...new Set(messages.map((message) => String(message.senderId)))];
   const senders = await Promise.all(senderIds.map((id) => pb.collection("users").getOne<RecordData>(id)));
   const senderNames = new Map(senders.map((sender) => [sender.id, pbUser(sender).name]));
+  const settings = await getChatSettings();
   return messages.map((message) => ({
     id: message.id,
     conversationId: String(message.conversationId),
-    senderName: senderNames.get(String(message.senderId)) ?? "Mesa de Entrada",
+    senderName: senderNames.get(String(message.senderId)) ?? settings.displayName,
     text: String(message.text),
     created: message.created,
   }));

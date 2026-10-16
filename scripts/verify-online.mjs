@@ -27,6 +27,29 @@ try {
   const conversations = await fetch(`${origin}/api/conversations`, { headers });
   if (!conversations.ok) throw new Error(`No se pudo consultar conversaciones (HTTP ${conversations.status}).`);
   console.log("Consulta de conversaciones en PocketBase: OK");
+  const settings = await fetch(`${origin}/api/app-settings`);
+  if (!settings.ok || typeof (await settings.json()).settings?.displayName !== "string") throw new Error("No se publicó la configuración de la aplicación.");
+  console.log("Configuración de nombre de aplicación: OK");
+  const first = (await conversations.json()).conversations?.[0];
+  if (first) {
+    const history = await fetch(`${origin}/api/conversations/${first.id}/messages`, { headers });
+    if (!history.ok || !(await history.json()).messages.every((message) => typeof message.read === "boolean")) throw new Error("No se pudo consultar el estado de lectura.");
+    const abort = new AbortController();
+    const timeout = setTimeout(() => abort.abort(), 10000);
+    try {
+      const events = await fetch(`${origin}/api/conversations/${first.id}/events`, { headers, signal: abort.signal });
+      if (!events.ok) throw new Error("La conexión de eventos fue rechazada.");
+      const reader = events.body.getReader();
+      let received = "";
+      const decoder = new TextDecoder();
+      while (!received.includes("event: ready")) {
+        const chunk = await reader.read();
+        if (chunk.done) throw new Error("La conexión se cerró antes de confirmar suscripciones.");
+        received += decoder.decode(chunk.value);
+      }
+      console.log("Consulta de lectura y conexión realtime: OK (sin marcar mensajes ni enviar avisos)");
+    } finally { clearTimeout(timeout); abort.abort(); }
+  }
 } finally {
   await fetch(`${origin}/api/auth/session`, { method: "DELETE", headers: { Cookie: cookie, Origin: origin } });
 }

@@ -40,8 +40,14 @@ const collections = [
   base("conversations", [select("type", ["direct"], true), text("pairKey", true, 64), date("lastMessageAt"), ...timestamps()], ["CREATE UNIQUE INDEX idx_conversations_pair ON conversations (pairKey)"]),
   base("conversation_members", [text("conversationId", true, 15), text("userId", true, 15), date("lastReadAt"), ...timestamps()], ["CREATE UNIQUE INDEX idx_membership_pair ON conversation_members (conversationId, userId)", "CREATE INDEX idx_membership_user ON conversation_members (userId)"]),
   base("messages", [text("conversationId", true, 15), text("senderId", true, 15), text("text", true, 4000), ...timestamps()], ["CREATE INDEX idx_messages_conversation_created ON messages (conversationId, created)"]),
+  base("app_settings", [text("settingKey", true, 32), text("displayName", true, 80), ...timestamps()], ["CREATE UNIQUE INDEX idx_app_settings_key ON app_settings (settingKey)"]),
 ];
 
 await pb.collection("_superusers").authWithPassword(email, password);
 await pb.collections.import(collections, false);
+try {
+  await pb.collection("app_settings").getFirstListItem("settingKey = 'primary'");
+} catch {
+  await pb.collection("app_settings").create({ settingKey: "primary", displayName: "Mesa de Entrada" });
+}
 console.log("PocketBase online-chat schema installed. Legacy application collections were preserved for manual backup/removal.");

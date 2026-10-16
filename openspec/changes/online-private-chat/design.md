@@ -57,6 +57,10 @@ El respaldo local actual se elimina del flujo online: podría dividir los datos 
 
 An administrator can deactivate a non-administrator account. Deactivation revokes active sessions and every private operation checks that the account remains active. The launch supports direct conversations only. The conversation schema reserves a type field, allowing groups or channels to be added later without migrating existing messages.
 
+### Read receipts and arrival reply
+
+Outgoing receipts use the other member's existing `lastReadAt`, never the sender's own cursor. The focused, visible conversation advances its cursor only to an incoming message visible in its scroll area. The server validates membership and the referenced message's conversation and sender, and stores that message's creation timestamp rather than the current time so concurrent arrivals remain unread. Membership events and periodic reconciliation refresh receipts. No schema migration is needed. Employees can send `Ya voy.` through the normal authenticated message route, with the existing Web Push delivery and persistence; the quick reply does not overwrite a draft.
+
 ## Risks / Trade-offs
 
 - [Token de invitación filtrado] → Usar tokens de alta entropía almacenados como hash, vencimiento, un solo uso y revocación.

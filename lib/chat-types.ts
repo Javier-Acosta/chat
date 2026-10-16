@@ -30,3 +30,7 @@ export type ChatInvitation = {
   status: "pending" | "revoked" | "used" | "expired";
   created: string;
 };
+
+export type ChatAppSettings = {
+  displayName: string;
+};
