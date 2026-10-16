@@ -14,6 +14,7 @@
     "test": "node --test tests/*.test.mjs",
     "openspec": "openspec",
     "setup:pocketbase": "node scripts/setup-pocketbase.mjs",
+    "backup:pocketbase": "node scripts/backup-pocketbase.mjs",
     "bootstrap:chat-admin": "node scripts/bootstrap-chat-admin.mjs",
     "mcp": "node scripts/mcp-app-chat.mjs"
   },

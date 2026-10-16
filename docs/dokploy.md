@@ -21,6 +21,22 @@ La colección privada `push_subscriptions` se prepara con `node scripts/setup-we
 
 No ejecutar el instalador general de esquemas sobre una instancia existente como paso automático de despliegue: revisar y respaldar primero. El volumen persistente de PocketBase debe conservar `pb_data`; mantener copias de seguridad.
 
+## Persistencia, backups y restauración de PocketBase
+
+1. En la aplicación de PocketBase de Dokploy, crear o confirmar un **volumen persistente** cuyo destino sea el directorio `pb_data` usado por el contenedor (por ejemplo, `/pb/pb_data` si la imagen ejecuta PocketBase desde `/pb`). No continuar hasta comprobar que el volumen contiene `data.db` y conserva el mismo contenido después de un redeploy.
+2. Crear un bucket S3 separado del VPS para las copias. En PocketBase, abrir **Settings → Backups**, configurar ese destino S3 y conservar al menos 14 copias diarias. No guardar las únicas copias en el mismo volumen o servidor.
+3. Después de desplegar la versión que incluye el runner de backup, probar un backup manual desde una consola o un **Application Job** de la aplicación de chat:
+
+   ```bash
+   node scripts/backup-pocketbase.mjs
+   ```
+
+   El comando usa la API de backups de PocketBase y confirma que se generó un ZIP. Revisar que el archivo aparezca también en el bucket S3 configurado.
+4. En Dokploy, crear un **Application Job** diario a las 02:30 con el comando `node scripts/backup-pocketbase.mjs` y revisar su primer log exitoso. El job usa las variables de entorno ya configuradas en la aplicación de chat; si se ejecuta dentro de otro contenedor, configurar allí las tres credenciales de PocketBase.
+5. Una vez al mes, validar la restauración **en una instancia aislada**: restaurar un ZIP de prueba, iniciar PocketBase, comprobar cuentas y mensajes, y luego destruir esa instancia de prueba. Nunca restaurar directamente la producción para comprobar un backup.
+
+Para restaurar producción por un incidente real: detener primero la aplicación Next.js para evitar escrituras, usar el panel de PocketBase **Settings → Backups** para restaurar el archivo elegido y esperar el reinicio de PocketBase. Verificar espacio libre suficiente —al menos el doble del tamaño de `pb_data`— antes de iniciar la restauración. Después comprobar el inicio de sesión, una conversación y el log de la aplicación antes de reabrir el acceso.
+
 Compatibilidad con la instancia heredada: `node scripts/migrate-online-compat.mjs` permite valores falsos en `active` y `admin`, cierra la creación/edición/borrado directos de cuentas desde PocketBase y vuelve opcionales los metadatos LAN heredados de mensajes. Las cuentas se gestionan a través de las rutas autorizadas del chat. No elimina campos ni registros.
 
 ## Uso y comprobación

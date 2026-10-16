@@ -1,34 +1,33 @@
 param(
   [string]$ServerUrl = "",
-  [string]$IpAddress = "",
-  [int]$PollSeconds = 6,
+  [string]$Email = "",
+  [int]$PollSeconds = 15,
   [switch]$StartNow
 )
 
 if ([string]::IsNullOrWhiteSpace($ServerUrl)) {
-  $ServerUrl = Read-Host "URL del servidor App Chat (ejemplo: http://192.168.1.151:3000)"
+  $ServerUrl = Read-Host "URL de App Chat (ejemplo: https://chat.ejemplo.gob.ar)"
+}
+if ([string]::IsNullOrWhiteSpace($Email)) {
+  $Email = Read-Host "Correo institucional del empleado"
 }
 
-if ([string]::IsNullOrWhiteSpace($IpAddress)) {
-  $IpAddress = Read-Host "IP de esta computadora registrada en App Chat (Enter para detectar automaticamente)"
-}
+$password = Read-Host "Contraseña de App Chat" -AsSecureString
+$directory = Join-Path $env:LOCALAPPDATA "AppChat"
+$configPath = Join-Path $directory "notifier-config.json"
+New-Item -ItemType Directory -Path $directory -Force | Out-Null
 
-$installArgs = @{
-  ServerUrl = $ServerUrl
-  PollSeconds = $PollSeconds
-}
+@{
+  email = $Email.Trim().ToLowerInvariant()
+  encryptedPassword = ConvertFrom-SecureString $password
+  lastSeen = (Get-Date).ToUniversalTime().ToString("o")
+} | ConvertTo-Json | Set-Content -Path $configPath -Encoding UTF8
 
-if (-not [string]::IsNullOrWhiteSpace($IpAddress)) {
-  $installArgs.IpAddress = $IpAddress
-}
-
-if ($StartNow) {
-  $installArgs.StartNow = $true
-}
-
+$installArgs = @{ ServerUrl = $ServerUrl.TrimEnd('/'); PollSeconds = $PollSeconds; ConfigPath = $configPath }
+if ($StartNow) { $installArgs.StartNow = $true }
 & (Join-Path $PSScriptRoot "install-startup.ps1") @installArgs
 
 Write-Host ""
-Write-Host "Instalacion completada."
-Write-Host "Log del notificador: $env:LOCALAPPDATA\AppChat\notifier.log"
-Write-Host "Si no usaste -StartNow, el notificador se iniciara al volver a iniciar sesion en Windows."
+Write-Host "Instalación completada para $Email."
+Write-Host "La contraseña se guardó cifrada para el usuario actual de Windows."
+Write-Host "Log: $env:LOCALAPPDATA\AppChat\notifier.log"

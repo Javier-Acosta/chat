@@ -30,7 +30,7 @@ Nunca expongas ni prefijes con `NEXT_PUBLIC_` las credenciales administrativas o
 ## Puesta en marcha
 
 1. Configura DNS y HTTPS para ambas URLs.
-2. Inicia PocketBase con un volumen persistente y habilita copias de `pb_data`.
+2. Inicia PocketBase con un volumen persistente y habilita copias de `pb_data`; para el procedimiento exacto de Dokploy, consulta [la guía operativa](./dokploy.md#persistencia-backups-y-restauración-de-pocketbase).
 3. Configura las variables de entorno en Next.js.
 4. Ejecuta `npm.cmd run setup:pocketbase` una vez por cambio de esquema.
 5. Ejecuta `npm.cmd run bootstrap:chat-admin` para crear o actualizar el administrador.

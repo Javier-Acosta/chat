@@ -1,49 +1,22 @@
-# App Chat Windows notifier
+# Notificador de Windows — Mesa de Entrada
 
-This is the lightweight Windows notification app for destination computers.
+El notificador muestra alertas de Windows aunque el navegador esté cerrado. Está asociado a la cuenta del empleado, no a una dirección IP, y sólo recibe los mensajes destinados a esa cuenta.
 
-It polls the central web app, auto-identifies the computer by private IP, and shows a Windows balloon notification when Mesa de Entrada sends a new message.
+## Instalar en la computadora de un empleado
 
-## Run manually
+Copiá esta carpeta a la PC del empleado y, en su sesión de Windows, ejecutá:
 
-```powershell
-powershell.exe -ExecutionPolicy Bypass -File .\AppChatNotifier.ps1 -ServerUrl "http://localhost:3000"
-```
+\`\`\`powershell
+powershell.exe -ExecutionPolicy Bypass -File .\install-client.ps1 -ServerUrl "http://192.168.1.187:3000" -Email "empleado@ejemplo.gob.ar" -StartNow
+\`\`\`
 
-Use `-IpAddress "192.168.0.25"` to override IP detection during testing.
+El instalador solicita la contraseña de App Chat de forma oculta y la guarda protegida por Windows para ese usuario. No se escribe la contraseña en el acceso directo ni en los argumentos de inicio.
 
-## Simple install
+Después de instalarse, el notificador:
 
-Open:
+- inicia con la sesión de Windows;
+- consulta nuevos mensajes cada 15 segundos;
+- abre App Chat al hacer clic en la notificación;
+- registra diagnósticos en \`%LOCALAPPDATA%\AppChat\notifier.log\`.
 
-```text
-Instalar App Chat Notificador.bat
-```
-
-Or run:
-
-```powershell
-powershell.exe -ExecutionPolicy Bypass -File .\install-client.ps1 -ServerUrl "http://SERVIDOR:3000" -IpAddress "IP_DE_ESTA_PC" -StartNow
-```
-
-## Install at Windows startup
-
-```powershell
-powershell.exe -ExecutionPolicy Bypass -File .\install-startup.ps1 -ServerUrl "http://SERVIDOR:3000"
-```
-
-This creates a shortcut in the current user's Startup folder.
-
-## Example: Homero
-
-Run this on Homero's Windows session:
-
-```powershell
-powershell.exe -ExecutionPolicy Bypass -File .\install-client.ps1 -ServerUrl "http://192.168.1.151:3000" -IpAddress "192.168.1.201" -StartNow
-```
-
-The notifier writes a diagnostic log to:
-
-```text
-%LOCALAPPDATA%\AppChat\notifier.log
-```
+Para una instalación manual sin iniciarlo inmediatamente, quitá \`-StartNow\`. La primera ejecución no muestra mensajes anteriores; a partir de entonces conserva el último mensaje notificado para recuperar los recibidos mientras el equipo estuvo apagado.
