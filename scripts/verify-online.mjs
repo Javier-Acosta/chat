@@ -5,6 +5,16 @@ const origin = "https://chat.catamarca.io";
 const worker = await fetch(`${origin}/sw.js`, { cache: "no-store" });
 if (!worker.ok || !(await worker.text()).includes('addEventListener("push"')) throw new Error("La versión con Web Push aún no está publicada.");
 console.log("Service worker publicado: OK");
+const page = await fetch(origin, { cache: "no-store" });
+const html = await page.text();
+const chunks = [...new Set(html.match(/\/_next\/static\/chunks\/app\/page-[a-zA-Z0-9-]+\.js/g) ?? [])];
+const sources = await Promise.all(chunks.map(async (path) => {
+  const source = await (await fetch(`${origin}${path}`, { cache: "no-store" })).text();
+  // The production minifier can encode accented characters as JS escapes.
+  return source.replace(/\\x([0-9a-f]{2})|\\u([0-9a-f]{4})/gi, (_match, hex2, hex4) => String.fromCharCode(parseInt(hex2 ?? hex4, 16)));
+}));
+if (!page.ok || !sources.some((source) => source.includes("Ya voy") && source.includes("Leído") && source.includes("Seleccioná una conversación"))) throw new Error("La interfaz integrada aún no está publicada.");
+console.log("Interfaz con Leído, Ya voy y ayuda de conversaciones: OK");
 const unauthorized = await fetch(`${origin}/api/push`);
 if (unauthorized.status !== 401) throw new Error("La ruta push no rechazó una sesión anónima.");
 console.log("Ruta push requiere sesión: OK");

@@ -49,7 +49,7 @@
 
 - [x] 7.1 Mostrar Enviado/Leído usando la lectura del otro participante y registrar sólo el último aviso visible con el chat en primer plano.
 - [x] 7.2 Añadir el botón de empleado Ya voy como mensaje persistente, sin borrar borradores ni duplicar envíos simultáneos.
-- [ ] 7.3 Probar autorización, límites de lectura, actualización de recibos, respuesta rápida e interfaz; publicar en Dokploy.
+- [x] 7.3 Probar autorización, límites de lectura, actualización de recibos, respuesta rápida e interfaz; publicar en Dokploy.
 
 ## 8. Vaciado de historial de conversación
 
